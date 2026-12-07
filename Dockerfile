@@ -1,6 +1,11 @@
 # Stage 1: Build native Go WAA signer daemon
 FROM golang:1.27-bookworm AS signer-builder
 
+# 【新增】解决 Render 环境下解压报错的问题
+ENV TAR_OPTIONS=--no-same-owner
+# 【新增】配置 Go 镜像，防止依赖下载超时
+ENV GOPROXY=https://goproxy.cn,direct
+
 WORKDIR /build
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
@@ -39,8 +44,8 @@ WORKDIR /app
 # Copy requirements first for better caching
 COPY requirements.txt .
 
-# Install Python dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+# Install Python dependencies (使用清华源加速)
+RUN pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple -r requirements.txt
 
 # Copy application code and default configuration template
 # Copy precompiled native WAA signer service from builder stage
